@@ -6,9 +6,9 @@
 
 ## 開發
 
-建議以 Flutter 3.35.7（Dart 3.9）、完整 JDK 17 或 21、Android SDK 36、對應建置工具及 NDK 27.0.12077973 開始。Gradle 8.12、AGP 8.9.1、Kotlin 2.1.0 採該 Flutter 版範本組合。首次下載工具與依賴需要網路。
+建議以 Flutter 3.35.7（Dart 3.9）、完整 JDK 17 或 21、Android SDK 36、對應建置工具及 NDK 27.0.12077973、CMake 3.22.1 及 Ninja 開始。Gradle 8.12、AGP 8.9.1、Kotlin 2.1.0 採該 Flutter 版範本組合。首次下載工具與依賴需要網路。
 
-在專案根目錄執行以下指令。首次成功解析依賴後將 pubspec.lock 納入版控。
+在專案根目錄執行以下指令。請保留已提交的 pubspec.lock。
 
 ```sh
 flutter doctor -v
