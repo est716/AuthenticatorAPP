@@ -10,3 +10,5 @@
 - startTransfer、cancelTransfer 由原生管理工作階段。
 
 變更先由 A00 更新契約及測試，然後同步兩端。
+
+v0.1.0 透過 MethodChannel `io.github.est716.authenticator/platform` 無參數呼叫 getPlatformInfo。回應 Map 的 apiLevel 須為整數 ≥ 30，protocolVersion 須為整數 1。缺欄、型別不符、版本不合、平台例外或 5 秒逾時顯示通用錯誤及手動重試，不公開原生錯誤內容。

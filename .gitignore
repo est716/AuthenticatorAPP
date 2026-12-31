@@ -1,0 +1,17 @@
+.dart_tool/
+.flutter-plugins*
+.packages
+build/
+coverage/
+.idea/
+*.iml
+.gradle/
+.kotlin/
+android/local.properties
+android/key.properties
+android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
+lib/l10n/app_localizations*.dart
+*.jks
+*.keystore
+*.p12
+*.pem

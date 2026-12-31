@@ -1,0 +1,10 @@
+{
+  "@@locale": "zh",
+  "appTitle": "Authenticator",
+  "preview": "開發預覽版",
+  "connecting": "正在連接 Android…",
+  "ready": "Android 已就緒",
+  "platformDetails": "Android API {apiLevel} · 協定 {protocolVersion}",
+  "unavailable": "無法連接 Android",
+  "retry": "重試"
+}

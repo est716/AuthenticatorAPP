@@ -1,0 +1,17 @@
+{
+  "@@locale": "en",
+  "appTitle": "Authenticator",
+  "preview": "Development preview",
+  "connecting": "Connecting to Android…",
+  "ready": "Android ready",
+  "platformDetails": "Android API {apiLevel} · Protocol {protocolVersion}",
+  "@platformDetails": {
+    "description": "Android platform and native bridge versions returned at startup.",
+    "placeholders": {
+      "apiLevel": { "type": "int" },
+      "protocolVersion": { "type": "int" }
+    }
+  },
+  "unavailable": "Could not connect to Android",
+  "retry": "Retry"
+}
