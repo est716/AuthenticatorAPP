@@ -16,3 +16,10 @@
 - 使用 Flutter 執行設定，入口為 `lib/main.dart`。停止舊程序後分別執行 Run 與 Debug，確認主控台顯示 Dart VM Service 已連線，畫面出現 Authenticator、開發預覽版及 Android 已就緒。若停在斷點，按 Resume 後再檢查。
 - 若畫面空白，從模擬器桌面獨立啟動同一個 APK，比對結果。保存 API 等級、啟動方式與去識別化後的 Flutter、AndroidRuntime、EGL 錯誤。若只有 IDE 啟動失敗，優先檢查 VM 服務連線。
 - Debug APK 應含 INTERNET 供偵錯使用。檢查 Release 合併清單及正式 APK 均無 INTERNET。
+
+### v0.3.0 原生帳號儲存
+
+1. 專案根目錄執行 `python3 tools/test_backup_rules.py`、`flutter test` 與 `flutter analyze`。
+2. 在 android 目錄執行 `./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :app:processReleaseMainManifest`。確認 Release 合併清單排除備份、移轉及 INTERNET。
+3. 在專用測試裝置執行 `./gradlew :app:connectedDebugAndroidTest`。使用隨機測試別名與隔離檔，驗證 Keystore、重開、重新加密、寫入中斷、竄改及遺失金鑰。測試不可使用真實帳號。
+4. 另在 Android 12 以上裝置實測系統備份及換機排除，在支援硬體金鑰的裝置確認安全等級。模擬器測試不涵蓋上述項目。主機測試中的空間不足使用注入的寫入例外。

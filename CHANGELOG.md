@@ -1,6 +1,13 @@
 # 版本紀錄
 
-## 未發布（啟動修正）
+## 0.3.0+3（原生帳號模型與加密儲存）
+
+- A03 完成帳號模型、二進位格式、重複與容量檢查。A00 整合 Android Keystore、AES-256-GCM、AtomicFile 和同程序讀寫鎖。A04 加入備份與系統移轉排除規則。未新增平台通道或帳號操作介面。
+- A06 的 4 項 Android 裝置測試在 API 30 模擬器通過，涵蓋不可匯出金鑰、密文往返、寫入中斷、竄改、金鑰遺失與拒絕覆蓋。使用隔離的測試檔案和金鑰。
+- Gradle 9.6.0 Debug APK 與測試 APK 建置通過，Debug 簽章及版本確認。26 項 Kotlin 單元測試、9 項 Flutter 元件測試及 3 項備份設定檢查通過，Flutter 3.35.7 靜態分析無問題。Release 合併清單未宣告 INTERNET。
+- 尚待實機硬體保護、系統備份與移轉、實際磁碟耗盡驗證。v0.2.0 無帳號檔可遷移。首次格式拒絕未知版本。
+
+## 0.2.0 啟動修正
 
 - Android 啟動背景顯示圖示，首頁首次布局後才開始 5 秒握手。僅 Debug 加入 Flutter 偵錯所需的 INTERNET，Release 合併清單未宣告該權限。
 - Android 11 API 30 軟體模擬器以 ADB 冷啟動，首次進入即顯示 Android ready。9 項 Flutter 與 14 項 Kotlin 測試通過，未驗證 Android Studio 啟動。
