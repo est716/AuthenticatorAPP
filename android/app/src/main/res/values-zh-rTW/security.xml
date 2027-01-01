@@ -1,0 +1,5 @@
+<resources>
+    <string name="security_enable">啟用應用程式鎖</string>
+    <string name="security_disable">關閉應用程式鎖</string>
+    <string name="security_unlock">解鎖 Authenticator</string>
+</resources>

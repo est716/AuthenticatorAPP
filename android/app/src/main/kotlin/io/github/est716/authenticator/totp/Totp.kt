@@ -44,6 +44,15 @@ internal class Totp(
         }
     }
 
+    fun <T> withSecret(block: (ByteArray) -> T): T {
+        val copy = synchronized(this) { checkNotNull(key).copyOf() }
+        return try {
+            block(copy)
+        } finally {
+            copy.fill(0)
+        }
+    }
+
     @Synchronized
     override fun close() {
         key?.fill(0)

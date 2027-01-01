@@ -1,0 +1,28 @@
+<resources>
+    <string name="entry_scan">Scan a QR code</string>
+    <string name="entry_manual">Enter manually</string>
+    <string name="entry_denied">Camera permission is off. Enter the setup key manually or allow camera access in Settings.</string>
+    <string name="entry_camera_error">Camera unavailable. You can still enter the setup key manually.</string>
+    <string name="entry_light">Turn on flashlight</string>
+    <string name="entry_dark">Turn off flashlight</string>
+    <string name="entry_invalid_qr">Invalid or unsupported TOTP QR code</string>
+    <string name="entry_issuer">Service</string>
+    <string name="entry_name">Account</string>
+    <string name="entry_secret">Setup key (Base32)</string>
+    <string name="entry_advanced">Advanced options</string>
+    <string name="entry_algorithm">Algorithm</string>
+    <string name="entry_digits">Digits</string>
+    <string name="entry_period">Period (seconds)</string>
+    <string name="entry_review">Review account</string>
+    <string name="entry_invalid">Check the service, account and Base32 setup key. All fields are required.</string>
+    <string name="entry_checking">Checking account…</string>
+    <string name="entry_unavailable">Could not complete the request. Check your accounts and try again.</string>
+    <string name="entry_full">Account limit reached.</string>
+    <string name="entry_duplicate">An account already uses this key with the same settings.</string>
+    <string name="entry_conflict">Another entry uses this key with different verification settings. Check before continuing.</string>
+    <string name="entry_replacement">This will replace the existing setup for this service and account. Keep your recovery codes.</string>
+    <string name="entry_add">Add account</string>
+    <string name="entry_replace">Replace account</string>
+    <string name="entry_saving">Saving account…</string>
+    <string name="entry_parameters">%1$s · %2$d digits · %3$d seconds</string>
+</resources>

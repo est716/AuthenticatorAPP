@@ -1,0 +1,5 @@
+<resources>
+    <string name="security_enable">Enable app lock</string>
+    <string name="security_disable">Disable app lock</string>
+    <string name="security_unlock">Unlock Authenticator</string>
+</resources>

@@ -1,6 +1,7 @@
 {
   "@@locale": "en",
   "appTitle": "Authenticator",
+  "platformStatus": "Android status",
   "preview": "Development preview",
   "connecting": "Connecting to Android…",
   "ready": "Android ready",
@@ -8,10 +9,66 @@
   "@platformDetails": {
     "description": "Android platform and native bridge versions returned at startup.",
     "placeholders": {
-      "apiLevel": { "type": "int" },
-      "protocolVersion": { "type": "int" }
+      "apiLevel": {
+        "type": "int"
+      },
+      "protocolVersion": {
+        "type": "int"
+      }
     }
   },
   "unavailable": "Could not connect to Android",
-  "retry": "Retry"
+  "retry": "Retry",
+  "emptyTitle": "Add your first account",
+  "emptyBody": "Scan the setup QR code from your service or enter its key manually. Codes work offline.",
+  "scan": "Scan QR code",
+  "manual": "Enter manually",
+  "transfer": "Import from another phone (coming later)",
+  "addAccount": "Add account",
+  "sort": "Sort accounts",
+  "az": "Service A–Z",
+  "za": "Service Z–A",
+  "newest": "Newest first",
+  "oldest": "Oldest first",
+  "custom": "Custom order",
+  "hideCodes": "Hide codes",
+  "rename": "Edit account",
+  "issuer": "Service",
+  "accountName": "Account",
+  "save": "Save",
+  "cancel": "Cancel",
+  "remove": "Delete",
+  "removeTitle": "Delete account?",
+  "removeBody": "Make sure you have another way to sign in before deleting this account.",
+  "done": "Done",
+  "failure": "Operation failed. Please try again.",
+  "copied": "Code copied",
+  "expires": "Code copied, expires soon",
+  "seconds": "{count}s",
+  "@seconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "security": "App security",
+  "appLock": "App lock",
+  "lockNow": "Lock now",
+  "lockedTitle": "Authenticator is locked",
+  "unlock": "Unlock",
+  "lockHelp": "Use a strong biometric or your device PIN, pattern or password to unlock your accounts.",
+  "lockRisk": "Removing your device screen lock can make protected accounts inaccessible. Save recovery codes from each service before enabling app lock.",
+  "noCredential": "Set a screen lock in Android before enabling app lock.",
+  "lockDelay": "Lock after leaving the app",
+  "immediate": "Immediately",
+  "oneMinute": "1 minute",
+  "fiveMinutes": "5 minutes",
+  "deviceLock": "Turning off the screen locks the app immediately.",
+  "authFailed": "Authentication or the security change did not complete. Try again.",
+  "rootWarning": "This device may be rooted. Other apps could access your accounts.",
+  "timeWarning": "Automatic time is off. Incorrect device time may cause invalid codes.",
+  "timeSettings": "Date & time settings",
+  "clipboardInfo": "Copied codes are marked sensitive. After 30 seconds the app tries to clear only its own copy. Android may limit this in the background.",
+  "securityError": "Cannot check account protection. Your data has not been reset."
 }

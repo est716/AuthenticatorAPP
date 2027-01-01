@@ -1,0 +1,28 @@
+<resources>
+    <string name="entry_scan">掃描 QR Code</string>
+    <string name="entry_manual">手動輸入</string>
+    <string name="entry_denied">未取得相機權限。請手動輸入金鑰，或到系統設定允許相機存取。</string>
+    <string name="entry_camera_error">無法使用相機，仍可手動輸入金鑰。</string>
+    <string name="entry_light">開啟手電筒</string>
+    <string name="entry_dark">關閉手電筒</string>
+    <string name="entry_invalid_qr">QR Code 無效或不支援此 TOTP 格式</string>
+    <string name="entry_issuer">服務名稱</string>
+    <string name="entry_name">帳號</string>
+    <string name="entry_secret">秘密金鑰（Base32）</string>
+    <string name="entry_advanced">進階選項</string>
+    <string name="entry_algorithm">演算法</string>
+    <string name="entry_digits">位數</string>
+    <string name="entry_period">週期（秒）</string>
+    <string name="entry_review">預覽帳號</string>
+    <string name="entry_invalid">請檢查服務名稱、帳號和 Base32 秘密金鑰，三項皆為必填。</string>
+    <string name="entry_checking">正在檢查帳號…</string>
+    <string name="entry_unavailable">無法完成操作，請檢查帳號清單後再試。</string>
+    <string name="entry_full">帳號數量已達上限。</string>
+    <string name="entry_duplicate">已有帳號使用相同金鑰及驗證參數。</string>
+    <string name="entry_conflict">已有帳號使用相同金鑰但驗證參數不同，請先確認設定。</string>
+    <string name="entry_replacement">即將取代相同服務與帳號的原有設定，請先保存復原碼。</string>
+    <string name="entry_add">確認新增</string>
+    <string name="entry_replace">確認取代</string>
+    <string name="entry_saving">正在儲存帳號…</string>
+    <string name="entry_parameters">%1$s · %2$d 位 · %3$d 秒</string>
+</resources>

@@ -13,7 +13,7 @@ internal interface VaultFile {
     fun replace(bytes: ByteArray)
 }
 
-private class AndroidVaultFile(private val path: File) : VaultFile {
+internal class AndroidVaultFile(private val path: File) : VaultFile {
     private val file = AtomicFile(path)
 
     override fun read(): ByteArray? {
@@ -50,11 +50,18 @@ private class AndroidVaultFile(private val path: File) : VaultFile {
 
 internal class AccountStore(
     private val file: VaultFile,
-    private val key: (create: Boolean) -> SecretKey,
+    private val access: VaultAccess,
 ) {
+    constructor(file: VaultFile, key: (Boolean) -> SecretKey) : this(file, object : VaultAccess {
+        override fun open(blob: ByteArray) = VaultCipher.open(key(false), blob)
+        override fun seal(previous: ByteArray?, plaintext: ByteArray) =
+            VaultCipher.seal(key(previous == null), plaintext)
+    })
+
     companion object {
-        private val lock = Any()
-        private var updating = false
+        internal val lock = Any()
+        internal var updating = false
+            private set
 
         fun android(context: Context, name: String = "accounts"): AccountStore {
             require(name.matches(Regex("[a-zA-Z0-9]{1,64}")))
@@ -65,8 +72,8 @@ internal class AccountStore(
         }
     }
 
-    private fun decode(blob: ByteArray, secretKey: SecretKey): List<Account> {
-        val plaintext = VaultCipher.open(secretKey, blob)
+    private fun decode(blob: ByteArray): List<Account> {
+        val plaintext = access.open(blob)
         return try {
             AccountCodec.decode(plaintext)
         } finally {
@@ -77,7 +84,7 @@ internal class AccountStore(
     // 讀取端負責關閉傳回的帳號。
     fun read(): List<Account> = synchronized(lock) {
         val blob = file.read() ?: return@synchronized emptyList()
-        decode(blob, key(false))
+        decode(blob)
     }
 
     // 同程序跨實例序列化，更新後關閉舊帳號及回呼傳入的新帳號。
@@ -86,14 +93,13 @@ internal class AccountStore(
         updating = true
         try {
             val blob = file.read()
-            val secretKey = key(blob == null)
-            val current = if (blob == null) emptyList() else decode(blob, secretKey)
+            val current = if (blob == null) emptyList() else decode(blob)
             try {
                 val next = change(current.toList())
                 try {
                     val plaintext = AccountCodec.encode(next)
                     val sealed = try {
-                        VaultCipher.seal(secretKey, plaintext)
+                        access.seal(blob, plaintext)
                     } finally {
                         plaintext.fill(0)
                     }
@@ -108,4 +114,10 @@ internal class AccountStore(
             updating = false
         }
     }
+}
+
+
+internal interface VaultAccess {
+    fun open(blob: ByteArray): ByteArray
+    fun seal(previous: ByteArray?, plaintext: ByteArray): ByteArray
 }

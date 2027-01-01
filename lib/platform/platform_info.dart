@@ -11,9 +11,13 @@ class PlatformInfo {
 
 const _channel = MethodChannel('io.github.est716.authenticator/platform');
 
+// 首次布局完成時 GPU 可能還在初始化，等引擎繪出首幀後再啟動握手。
+final firstFrameProvider = Provider<Future<void>>(
+  (ref) => WidgetsBinding.instance.waitUntilFirstFrameRasterized,
+);
+
 final platformInfoProvider = FutureProvider<PlatformInfo>((ref) async {
-  // 等首頁完成初次布局後，才開始計算原生握手的逾時。
-  await WidgetsBinding.instance.endOfFrame;
+  await ref.watch(firstFrameProvider);
   final info = await _channel
       .invokeMapMethod<String, Object?>('getPlatformInfo')
       .timeout(const Duration(seconds: 5));

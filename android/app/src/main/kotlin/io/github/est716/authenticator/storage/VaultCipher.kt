@@ -37,24 +37,26 @@ internal object VaultCipher {
     private val headerSize = prefix.size + IV_SIZE
     const val MAX_BYTES = 32 * 1024
 
-    fun seal(key: SecretKey, plaintext: ByteArray): ByteArray {
-        require(plaintext.size <= MAX_BYTES - headerSize - TAG_SIZE)
+    fun seal(key: SecretKey, plaintext: ByteArray, envelope: ByteArray = byteArrayOf()): ByteArray {
+        require(plaintext.size <= MAX_BYTES - envelope.size - headerSize - TAG_SIZE)
         val cipher = Cipher.getInstance(MODE)
         // Android Keystore 在加密初始化時產生新的隨機 IV。
         cipher.init(Cipher.ENCRYPT_MODE, key)
         val iv = cipher.iv
         check(iv.size == IV_SIZE)
         val header = prefix + iv
+        if (envelope.isNotEmpty()) cipher.updateAAD(envelope)
         cipher.updateAAD(header)
         return header + cipher.doFinal(plaintext)
     }
 
-    fun open(key: SecretKey, blob: ByteArray): ByteArray {
+    fun open(key: SecretKey, blob: ByteArray, envelope: ByteArray = byteArrayOf()): ByteArray {
         require(blob.size in (headerSize + TAG_SIZE)..MAX_BYTES)
         require(blob.copyOf(prefix.size).contentEquals(prefix))
         val iv = blob.copyOfRange(prefix.size, headerSize)
         val cipher = Cipher.getInstance(MODE)
         cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(TAG_SIZE * 8, iv))
+        if (envelope.isNotEmpty()) cipher.updateAAD(envelope)
         cipher.updateAAD(blob, 0, headerSize)
         return cipher.doFinal(blob, headerSize, blob.size - headerSize)
     }

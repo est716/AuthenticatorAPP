@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:authenticator/app.dart';
+import 'package:authenticator/platform/platform_info.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,13 +24,46 @@ Future<void> _start(
 
   final messenger = tester.binding.defaultBinaryMessenger;
   messenger.setMockMethodCallHandler(_platform, (call) async {
+    if (call.method == 'getSecurityStatus') {
+      return {
+        'enabled': false,
+        'locked': false,
+        'secure': false,
+        'delay': 0,
+        'rooted': false,
+        'automatic': true,
+      };
+    }
+    if (call.method == 'getOtpSnapshot') {
+      return {'items': [], 'sort': 'custom', 'hidden': false};
+    }
     expect(call.method, 'getPlatformInfo');
     expect(call.arguments, isNull);
     return reply();
   });
   addTearDown(() => messenger.setMockMethodCallHandler(_platform, null));
 
-  await tester.pumpWidget(const ProviderScope(child: AuthenticatorApp()));
+  // Widget 測試沒有實際光柵化，由測試驅動首幀完成訊號。
+  final frame = Completer<void>();
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [firstFrameProvider.overrideWithValue(frame.future)],
+      child: const AuthenticatorApp(),
+    ),
+  );
+  await tester.pump(const Duration(seconds: 6));
+  expect(find.byType(CircularProgressIndicator), findsOneWidget);
+  frame.complete();
+  await tester.pumpAndSettle();
+  await _openStatus(tester);
+}
+
+Future<void> _openStatus(WidgetTester tester) async {
+  final menu = find.byKey(const Key('homeMenu'));
+  if (menu.evaluate().isEmpty) return;
+  await tester.tap(menu);
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('platformStatus')));
   await tester.pumpAndSettle();
 }
 
@@ -99,6 +135,7 @@ void main() {
     expect(find.textContaining('native detail'), findsNothing);
     await tester.tap(find.text('重試'));
     await tester.pumpAndSettle();
+    await _openStatus(tester);
     expect(attempts, 2);
     expect(find.text('Android 已就緒'), findsOneWidget);
     expect(find.text('重試'), findsNothing);
