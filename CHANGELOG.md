@@ -1,5 +1,9 @@
 # 版本紀錄
 
+## 未發布（啟動修正）
+
+- Android 啟動背景顯示圖示，首頁首次布局後才開始 5 秒握手。僅 Debug 加入 Flutter 偵錯所需的 INTERNET，Release 合併清單未宣告該權限。
+- Android 11 API 30 軟體模擬器以 ADB 冷啟動，首次進入即顯示 Android ready。9 項 Flutter 與 14 項 Kotlin 測試通過，未驗證 Android Studio 啟動。
 ## 0.2.0+2（原生核心與標準測試通過）
 
 - 新增 Kotlin TOTP、Base32 與 otpauth URI 解析。支援 SHA1、SHA256、SHA512，6 或 8 位及 30 或 60 秒。未新增帳號儲存、首頁或通道方法。

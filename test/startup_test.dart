@@ -32,6 +32,17 @@ Future<void> _start(
 }
 
 void main() {
+  testWidgets('Handshake starts after the startup layout', (tester) async {
+    await _start(
+      tester,
+      reply: () {
+        expect(tester.getSize(find.byType(Scaffold)).width, greaterThan(0));
+        return _supported;
+      },
+    );
+    expect(find.text('Android ready'), findsOneWidget);
+  });
+
   testWidgets('English light theme accepts the minimum Android API', (
     tester,
   ) async {
@@ -75,7 +86,10 @@ void main() {
       locale: const Locale('zh', 'TW'),
       reply: () {
         if (++attempts == 1) {
-          throw PlatformException(code: 'unavailable', message: 'native detail');
+          throw PlatformException(
+            code: 'unavailable',
+            message: 'native detail',
+          );
         }
         return _supported;
       },

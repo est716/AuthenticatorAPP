@@ -10,3 +10,9 @@
 - 雙實機換機測 1 與 10 組、容量超限、兩端碼一致、錯誤接收者、過期、完整性、背景中斷、重複及超量、原機保留、新機獨立金鑰。
 - Android 11 至最新穩定版逐版驗證。不同解析度、字體、語言、主題、無生物辨識、飛航模式、實機及同簽章升級。
 - 建議指定基準裝置測冷啟動 2 秒內（不計驗證等待）、10 組運算 100ms、儲存 500ms、複製回饋 200ms 內。無常駐服務及網路請求。
+
+### Android Studio 啟動檢查（v0.2.0）
+
+- 使用 Flutter 執行設定，入口為 `lib/main.dart`。停止舊程序後分別執行 Run 與 Debug，確認主控台顯示 Dart VM Service 已連線，畫面出現 Authenticator、開發預覽版及 Android 已就緒。若停在斷點，按 Resume 後再檢查。
+- 若畫面空白，從模擬器桌面獨立啟動同一個 APK，比對結果。保存 API 等級、啟動方式與去識別化後的 Flutter、AndroidRuntime、EGL 錯誤。若只有 IDE 啟動失敗，優先檢查 VM 服務連線。
+- Debug APK 應含 INTERNET 供偵錯使用。檢查 Release 合併清單及正式 APK 均無 INTERNET。
