@@ -1,6 +1,7 @@
 package io.github.est716.authenticator.scanner
 
 import com.google.zxing.BinaryBitmap
+import com.google.zxing.DecodeHintType
 import com.google.zxing.PlanarYUVLuminanceSource
 import com.google.zxing.ReaderException
 import com.google.zxing.common.HybridBinarizer
@@ -21,7 +22,14 @@ internal object QrDecoder {
                 input.get(pixels, row * width, width)
             }
             val source = PlanarYUVLuminanceSource(pixels, width, height, 0, 0, width, height, false)
-            val result = QRCodeReader().decode(BinaryBitmap(HybridBinarizer(source)))
+            val image = BinaryBitmap(HybridBinarizer(source))
+            val reader = QRCodeReader()
+            val result = try {
+                reader.decode(image, mapOf(DecodeHintType.TRY_HARDER to true))
+            } catch (_: ReaderException) {
+                // 密集且正對鏡頭的 QR 碼可能無法定位校正圖案。
+                reader.decode(image, mapOf(DecodeHintType.PURE_BARCODE to true))
+            }
             result.rawBytes?.fill(0)
             result.text
         } catch (_: ReaderException) {

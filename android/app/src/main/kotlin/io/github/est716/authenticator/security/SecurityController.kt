@@ -44,7 +44,8 @@ internal class SecurityController(context: Context) : Application.ActivityLifecy
         val callback: (Boolean) -> Unit,
     ) {
         val signal = CancellationSignal()
-        var approved: Cipher? = null
+        var approved = false
+        var cipher: Cipher? = null
         var committing = false
     }
 
@@ -102,7 +103,7 @@ internal class SecurityController(context: Context) : Application.ActivityLifecy
 
     fun authenticate(activity: Activity, action: String, callback: (Boolean) -> Unit) {
         if (request != null || activity !in resumed || !foreground() || !guard.isDeviceSecure ||
-            action !in setOf("enable", "unlock", "disable")
+            action !in setOf("enable", "unlock", "disable", "export")
         ) {
             callback(false)
             return
@@ -113,67 +114,80 @@ internal class SecurityController(context: Context) : Application.ActivityLifecy
         val task = Request(activity, action, callback)
         request = task
         worker.execute {
-            val cipher = runCatching {
+            val prepared = runCatching {
                 check(request === task && foreground())
-                check(vault.enabled() == (action != "enable"))
-                vault.prepare(action == "enable")
-            }.getOrNull()
+                val enabled = vault.enabled()
+                if (action != "export" || enabled) {
+                    check(enabled == (action != "enable"))
+                    task.cipher = vault.prepare(action == "enable")
+                }
+            }.isSuccess
             main.post {
                 if (request !== task) return@post
-                if (cipher == null || activity !in resumed || !foreground()) {
+                if (!prepared || activity !in resumed || !foreground()) {
                     finish(task, false)
                 } else {
-                    runCatching { prompt(task, cipher) }.onFailure { finish(task, false) }
+                    runCatching { prompt(task) }.onFailure { finish(task, false) }
                 }
             }
         }
     }
 
-    private fun prompt(task: Request, cipher: Cipher) {
+    private fun prompt(task: Request) {
         val title = when (task.action) {
             "enable" -> R.string.security_enable
             "disable" -> R.string.security_disable
+            "export" -> R.string.security_export
             else -> R.string.security_unlock
         }
         val prompt = BiometricPrompt.Builder(task.activity)
             .setTitle(task.activity.getString(title))
             .setAllowedAuthenticators(Authenticators.BIOMETRIC_STRONG or Authenticators.DEVICE_CREDENTIAL)
             .build()
-        prompt.authenticate(
-            BiometricPrompt.CryptoObject(cipher), task.signal, app.mainExecutor,
-            object : BiometricPrompt.AuthenticationCallback() {
-                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                    finish(task, false)
-                }
+        val cipher = task.cipher
+        val callback = object : BiometricPrompt.AuthenticationCallback() {
+            override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                finish(task, false)
+            }
 
-                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                    if (request !== task) return
-                    if (result.cryptoObject?.cipher !== cipher) {
-                        finish(task, false)
-                        return
-                    }
-                    task.approved = cipher
-                    commitWhenResumed(task)
-                    if (!task.committing) {
-                        // 僅給系統認證畫面短暫交回前景的時間，避免下次啟動沿用授權。
-                        main.postDelayed({
-                            if (request === task && !task.committing) finish(task, false)
-                        }, 2000L)
-                    }
+            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                if (request !== task) return
+                if (result.cryptoObject?.cipher !== cipher) {
+                    finish(task, false)
+                    return
                 }
-            },
-        )
+                task.approved = true
+                commitWhenResumed(task)
+                if (!task.committing) {
+                    // 僅給系統認證畫面短暫交回前景的時間，避免下次啟動沿用授權。
+                    main.postDelayed({
+                        if (request === task && !task.committing) finish(task, false)
+                    }, 2000L)
+                }
+            }
+        }
+        if (cipher == null) {
+            check(task.action == "export")
+            prompt.authenticate(task.signal, app.mainExecutor, callback)
+        } else {
+            prompt.authenticate(BiometricPrompt.CryptoObject(cipher), task.signal, app.mainExecutor, callback)
+        }
     }
 
     // 系統 PIN 畫面可能暫停甚至停止 Activity，僅在原 Activity 回到前景後使用授權。
     private fun commitWhenResumed(task: Request) {
-        val cipher = task.approved ?: return
+        if (!task.approved) return
+        val cipher = task.cipher
         if (task.committing || task.activity !in resumed || !foreground()) return
         task.committing = true
         worker.execute {
             val success = runCatching {
                 check(request === task && foreground())
-                vault.complete(cipher, task.action == "enable", task.action == "disable")
+                if (cipher == null) {
+                    check(task.action == "export" && guard.isDeviceSecure && !vault.enabled())
+                } else {
+                    vault.complete(cipher, task.action == "enable", task.action == "disable")
+                }
             }.isSuccess
             main.post { finish(task, success) }
         }

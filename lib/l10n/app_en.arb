@@ -23,7 +23,7 @@
   "emptyBody": "Scan the setup QR code from your service or enter its key manually. Codes work offline.",
   "scan": "Scan QR code",
   "manual": "Enter manually",
-  "transfer": "Import from another phone (coming later)",
+  "transfer": "Import from another phone",
   "addAccount": "Add account",
   "sort": "Sort accounts",
   "az": "Service A–Z",
@@ -70,5 +70,9 @@
   "timeWarning": "Automatic time is off. Incorrect device time may cause invalid codes.",
   "timeSettings": "Date & time settings",
   "clipboardInfo": "Copied codes are marked sensitive. After 30 seconds the app tries to clear only its own copy. Android may limit this in the background.",
-  "securityError": "Cannot check account protection. Your data has not been reset."
+  "securityError": "Cannot check account protection. Your data has not been reset.",
+  "exportAccounts": "Export to another phone",
+  "transferSteps": "Use this app offline on both phones. Keep both screens open.\n\n1. On the new phone, choose Import to show the first QR code.\n\n2. On the old phone, choose Export and scan that code. Compare fingerprints on both phones, select accounts and authenticate.\n\n3. On the new phone, scan the second QR code shown on the old phone. Review and confirm the import.\n\nAccounts stay on the old phone. Check that codes match before removing any accounts.",
+  "receiveAccounts": "Show first QR code",
+  "sendAccounts": "Scan first QR code"
 }

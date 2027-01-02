@@ -5,6 +5,7 @@ import android.util.AtomicFile
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.est716.authenticator.account.Account
+import io.github.est716.authenticator.transfer.TransferService
 import java.io.File
 import java.security.KeyStore
 import java.security.SecureRandom
@@ -22,6 +23,32 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class AccountStoreDeviceTest {
+    @Test
+    fun offlineTransferReencryptsWithIndependentDeviceKey() {
+        writeFixture()
+        val target = name + "new"
+        val targetAlias = "authenticator.$target.v1"
+        try {
+            val destination = AccountStore.android(context, target)
+            val receiver = TransferService(destination) { true }.receive()
+            val sender = TransferService(openStore()) { true }.sender(receiver.qr)
+            check(receiver.fingerprint == sender.fingerprint)
+            val sent = sender.send(listOf(0))
+            val incoming = receiver.open(sent.qr)
+            check(sent.confirmation == incoming.confirmation)
+            incoming.commit(listOf(0))
+            check(keys.containsAlias(alias) && keys.containsAlias(targetAlias))
+            openStore().read().single().use { source ->
+                destination.read().single().use { copy ->
+                    check(source.id != copy.id && source.snapshot(60).code == copy.snapshot(60).code)
+                }
+            }
+        } finally {
+            AtomicFile(File(context.noBackupFilesDir, target)).delete()
+            if (keys.containsAlias(targetAlias)) keys.deleteEntry(targetAlias)
+        }
+    }
+
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val name = "test" + UUID.randomUUID().toString().replace("-", "")
     private val alias = "authenticator.$name.v1"

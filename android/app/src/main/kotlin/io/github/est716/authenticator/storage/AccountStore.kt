@@ -88,7 +88,7 @@ internal class AccountStore(
     }
 
     // 同程序跨實例序列化，更新後關閉舊帳號及回呼傳入的新帳號。
-    fun update(change: (List<Account>) -> List<Account>) = synchronized(lock) {
+    fun update(beforeCommit: () -> Unit = {}, change: (List<Account>) -> List<Account>) = synchronized(lock) {
         check(!updating)
         updating = true
         try {
@@ -103,6 +103,7 @@ internal class AccountStore(
                     } finally {
                         plaintext.fill(0)
                     }
+                    beforeCommit()
                     file.replace(sealed)
                 } finally {
                     next.forEach { it.close() }

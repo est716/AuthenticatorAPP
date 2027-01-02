@@ -1,7 +1,10 @@
 package io.github.est716.authenticator.scanner
 
 import android.annotation.SuppressLint
+import android.util.Size
 import android.widget.Button
+import androidx.camera.core.resolutionselector.ResolutionSelector
+import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.activity.ComponentActivity
 import androidx.camera.core.CameraInfo
 import androidx.camera.core.CameraSelector
@@ -23,6 +26,11 @@ internal class Scanner(
     private var provider: ProcessCameraProvider? = null
     private var boundInfo: CameraInfo? = null
     private val analysis = ImageAnalysis.Builder()
+        .setResolutionSelector(
+            ResolutionSelector.Builder().setResolutionStrategy(
+                ResolutionStrategy(Size(1280, 960), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER),
+            ).build(),
+        )
         .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
         .build()
     private val preview = Preview.Builder().build()

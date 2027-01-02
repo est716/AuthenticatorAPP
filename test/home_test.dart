@@ -143,4 +143,42 @@ void main() {
       'id': '1',
     });
   });
+
+  testWidgets('Empty home receives accounts but cannot export', (tester) async {
+    await open(tester, empty: true);
+    await tester.tap(find.byKey(const Key('homeMenu')));
+    await tester.pumpAndSettle();
+    expect(find.text('Export to another phone'), findsNothing);
+    expect(find.text('Import from another phone'), findsNWidgets(2));
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Import from another phone'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Accounts stay on the old phone'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Show first QR code'));
+    await tester.pumpAndSettle();
+    expect(calls.singleWhere((c) => c.method == 'startTransfer').arguments, {
+      'export': false,
+    });
+    expect(calls.last.method, 'getOtpSnapshot');
+  });
+
+  testWidgets('Export starts only after confirmation', (tester) async {
+    await open(tester);
+    for (final confirm in [false, true]) {
+      await tester.tap(find.byKey(const Key('homeMenu')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Export to another phone'));
+      await tester.pumpAndSettle();
+      expect(calls.where((c) => c.method == 'startTransfer'), isEmpty);
+      await tester.tap(find.text(confirm ? 'Scan first QR code' : 'Cancel'));
+      await tester.pumpAndSettle();
+    }
+    expect(calls.singleWhere((c) => c.method == 'startTransfer').arguments, {
+      'export': true,
+    });
+  });
 }

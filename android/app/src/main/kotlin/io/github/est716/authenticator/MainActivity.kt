@@ -19,6 +19,7 @@ import io.github.est716.authenticator.account.AccountService
 import io.github.est716.authenticator.entry.EntryActivity
 import io.github.est716.authenticator.security.SensitiveClipboard
 import io.github.est716.authenticator.totp.Snapshot
+import io.github.est716.authenticator.transfer.TransferActivity
 import java.util.UUID
 import java.util.concurrent.Executors
 
@@ -115,7 +116,7 @@ class MainActivity : FlutterActivity() {
             }
             "getSecurityStatus", "setLockDelay", "openManualEntry", "openAccountScanner",
             "getOtpSnapshot", "updateAccount", "deleteAccount", "reorderAccounts",
-            "copyOtp", "setPreferences" -> Unit
+            "copyOtp", "setPreferences", "startTransfer" -> Unit
             else -> return result.notImplemented()
         }
         worker.execute {
@@ -136,12 +137,18 @@ class MainActivity : FlutterActivity() {
                 val value = response.getOrNull()
                 when {
                     value is Snapshot -> copy(value, result)
-                    call.method == "openManualEntry" || call.method == "openAccountScanner" -> {
+                    call.method in setOf("startTransfer", "openManualEntry", "openAccountScanner") -> {
                         try {
                             check(entry == null)
-                            startActivity(Intent(this, EntryActivity::class.java).apply {
-                                putExtra("manual", call.method == "openManualEntry")
-                            })
+                            val target = if (call.method == "startTransfer") {
+                                Intent(this, TransferActivity::class.java).putExtra(
+                                    "export", requireNotNull(call.argument<Boolean>("export")),
+                                )
+                            } else {
+                                Intent(this, EntryActivity::class.java)
+                                    .putExtra("manual", call.method == "openManualEntry")
+                            }
+                            startActivity(target)
                             entry = result
                         } catch (_: Exception) {
                             result.error("entry", null, null)

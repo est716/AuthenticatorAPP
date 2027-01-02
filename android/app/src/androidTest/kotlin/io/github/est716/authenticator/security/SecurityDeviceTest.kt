@@ -64,7 +64,9 @@ class SecurityDeviceTest {
             scenario.onActivity { activity ->
                 assertTrue(security.foreground())
                 security.authenticate(activity, "enable") { responses.offer(it) }
+                security.authenticate(activity, "export") { responses.offer(it) }
             }
+            assertEquals(false, responses.poll(10, TimeUnit.SECONDS))
             assertEquals(false, responses.poll(10, TimeUnit.SECONDS))
             assertEquals(false, security.status()["enabled"])
         }

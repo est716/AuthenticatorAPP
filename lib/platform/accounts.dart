@@ -34,6 +34,8 @@ class HomeData {
 
 class AccountsApi {
   const AccountsApi();
+  Future<void> transfer(bool export) =>
+      _channel.invokeMethod<void>("startTransfer", {"export": export});
 
   Future<HomeData> load() async {
     final result = await _channel

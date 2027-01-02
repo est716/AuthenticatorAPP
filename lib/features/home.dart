@@ -174,6 +174,31 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
+  Future<void> transfer({required bool exporting}) async {
+    final s = strings;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        title: Text(exporting ? s.exportAccounts : s.transfer),
+        content: Text(s.transferSteps),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(s.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(exporting ? s.sendAccounts : s.receiveAccounts),
+          ),
+        ],
+      ),
+    );
+    if (mounted && active && confirmed == true) {
+      await run(() => accounts.transfer(exporting));
+    }
+  }
+
   Widget choices({bool sheet = false}) {
     final s = strings;
     void add(bool manual) {
@@ -195,7 +220,13 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
           icon: const Icon(Icons.keyboard),
           label: Text(s.manual),
         ),
-        TextButton(onPressed: null, child: Text(s.transfer)),
+        TextButton(
+          onPressed: () {
+            if (sheet) Navigator.pop(context);
+            transfer(exporting: false);
+          },
+          child: Text(s.transfer),
+        ),
       ],
     );
   }
@@ -301,6 +332,9 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
                   PopupMenuItem(value: 'lock', child: Text(s.lockNow)),
                 if (widget.onSecurity != null)
                   PopupMenuItem(value: 'security', child: Text(s.security)),
+                PopupMenuItem(value: 'import', child: Text(s.transfer)),
+                if (populated)
+                  PopupMenuItem(value: 'export', child: Text(s.exportAccounts)),
                 CheckedPopupMenuItem(
                   value: 'hide',
                   checked: model.hidden,
@@ -313,7 +347,9 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
                 ),
               ],
               onSelected: (v) {
-                if (v == 'security') {
+                if (v == 'import' || v == 'export') {
+                  transfer(exporting: v == 'export');
+                } else if (v == 'security') {
                   widget.onSecurity?.call();
                 } else if (v == 'lock') {
                   widget.onLock?.call();

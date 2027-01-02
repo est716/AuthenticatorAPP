@@ -1,9 +1,18 @@
 # 雙向離線換機
 
-1. 新機建立一次性 X25519 接收金鑰及隨機 sessionId。QR ① 包含 version、type、sessionId、publicKey、suiteId。接收暫定 120 秒。
+1. 新機建立一次性 X25519 接收金鑰及隨機 sessionId。QR ① 包含 version、type、sessionId、publicKey、suiteId。接收限時 120 秒。
 2. 舊機掃描，使用者比對兩機接收金鑰指紋，選取帳號並強制系統驗證。
-3. CBOR 序列化，用成熟 HPKE RFC 9180 函式庫（DHKEM X25519 HKDF-SHA256、HKDF-SHA256、AES-256-GCM），綁定工作階段及協定資訊。QR ② 包含 version、type、sessionId、enc、ciphertext 含標籤，暫顯 60 秒。HPKE 基本模式不證明發送方身分，建議另比對轉移內容確認碼。
+3. CBOR 序列化，用成熟 HPKE RFC 9180 函式庫（DHKEM X25519 HKDF-SHA256、HKDF-SHA256、AES-256-GCM），綁定工作階段及協定資訊。QR ② 包含 version、type、sessionId、enc、ciphertext 含標籤，暫顯 60 秒。HPKE 基本模式不證明發送方身分，兩端須當面比對轉移內容確認碼。
 4. 新機驗證工作階段、完整性、格式、重複及容量，預覽確認後以本機獨立金鑰原子寫入，原始 TOTP 秘密及參數不變。舊機保留帳號，建議比對驗證碼後自行清除。
 5. 成功、逾時、取消或進入背景即作廢並釋放臨時資料。不落地、不截圖、不重用。失敗不變更現有資料。
 
 每方向僅一張，最多 10 組，容量須按實際編碼及容錯等級檢查。超限可減少選取並重新建立獨立工作階段，不截斷、不分段。驗證 API 30 函式庫相容性及實機掃描能力。
+
+## v1 編碼
+
+- QR 文字由 `authqr:` 加無填充 Base64URL 組成，拒絕非標準編碼。ZXing 使用 M 級容錯，四格留白。明文上限 1600 bytes，另檢查實際 QR 編碼。
+- 第一張解碼後依序為版本 1、類型 1、套件 1（各一 byte）、16 bytes 隨機 sessionId、32 bytes 接收公鑰。HPKE info 為 UTF-8 字串 `io.github.est716.authenticator/transfer/v1` 串接第一張解碼後的全部資料。
+- 第二張的前 51 bytes 為 AAD，依序為版本 1、類型 2、套件 1、相同 sessionId 和 32 bytes enc。後接含 16 bytes 標籤的密文。指紋及確認碼分別取第一、第二張解碼後全部資料的 SHA-256 前 8 bytes，顯示為四組十六進位。
+- CBOR 為 1 至 10 筆的定長陣列。每筆依序含服務與帳號（UTF-8）、秘密（byte string）、演算法（0、1、2 對應 SHA1、SHA256、SHA512）、位數、週期。僅接受最短編碼，不傳送本機 ID 或時間。
+- 接收後重新檢查重複、排序、容量與預覽版本。相同金鑰與參數不可匯入。同名取代須再次確認，沿用接收端的 ID、建立時間及排序。原子寫入前最後一次檢查前景及期限，已開始的檔案提交不接受取消。
+- 接收端只嘗試解密一次。結束後清除可控制的暫存陣列並釋放金鑰參照。JVM 和函式庫內部副本的實際回收時間無法保證。

@@ -11,6 +11,8 @@
         android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@drawable/ic_launcher">
+        <activity android:name=".transfer.TransferActivity" android:exported="false"
+            android:screenOrientation="portrait" android:theme="@style/NormalTheme" />
         <activity android:name=".entry.EntryActivity" android:exported="false"
             android:screenOrientation="portrait" android:theme="@style/NormalTheme" />
         <activity

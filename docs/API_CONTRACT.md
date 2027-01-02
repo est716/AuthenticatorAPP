@@ -27,3 +27,7 @@ v0.1.0 透過 MethodChannel `io.github.est716.authenticator/platform` 無參數�
 - getSecurityStatus 回傳 enabled、locked、secure、rooted、automatic 布林值與 delay 秒數。安全狀態讀取失敗時禁止顯示帳號。原生端獨立檢查前景、裝置與解密授權。
 - authenticate 接收 action（enable、disable、unlock），系統提示與金鑰操作均在 Android。回傳布林成功狀態。lock 立即鎖定。setLockDelay 接收 seconds（0、15、30、60、300）。openTimeSettings 開啟系統日期與時間頁。
 - 原生端以 securityChanged 通知鎖定或時間異動。回前景重新取得安全狀態，授權通過才重讀驗證碼。不得透過通道傳送認證憑證、金鑰或加密檔。
+
+## v0.6.0
+
+startTransfer 只接受布林 export。原生啟動不對外開放的 TransferActivity，返回後重新讀取帳號。不得從 Flutter 索取匯出授權或傳送轉移金鑰、QR、帳號選擇、驗證資料或轉移明文。取消由原生活動處理。
