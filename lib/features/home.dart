@@ -387,6 +387,7 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
             : ReorderableListView(
                 padding: const EdgeInsets.fromLTRB(12, 4, 12, 96),
                 buildDefaultDragHandles: false,
+                // ignore: deprecated_member_use
                 onReorder: (from, to) => setState(() {
                   final id = order!.removeAt(from);
                   order!.insert(to > from ? to - 1 : to, id);
